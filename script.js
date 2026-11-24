@@ -1,4 +1,3 @@
-
 const mk={
   1:'<div class="m-labs"><i></i><i></i><i></i></div>',
   2:'<div class="m-win"><b></b><b></b><b></b><u></u><s></s><s></s><s></s></div>',
@@ -56,16 +55,16 @@ const projects=[
     title:'คลิปสื่อการเรียนการสอน: การปูเตียงตามมาตรฐาน',
     description:'ผลิตคลิปวิดีโอสื่อการเรียนการสอนเพื่อสาธิตขั้นตอนการปูเตียงตามมาตรฐานงานโรงแรม',
     image:'images/project-cover-4.jpg',
-    localVideo:'videos/hotel-bed-making.mp4',
+    youtubeUrl:'https://www.youtube.com/embed/lWr4sL1A2rs',
     category:'Video Production',icon:'▶',short:'HOTEL TRAINING',
     color:'linear-gradient(135deg,#166eaa,#3bc4d8)',people:[2]
   },
   {
     id:5,division:'hotel',divisionName:'ฝ่ายโรงแรม',
-    title:'คลิปสื่อการเรียนการสอน: การจัดวางตามมาตรฐาน',
-    description:'ผลิตคลิปวิดีโอสื่อการเรียนการสอนเกี่ยวกับการจัดวางตามมาตรฐานงานโรงแรม',
+    title:'คลิปสื่อการเรียนการสอน: การทำความสะอาดห้องน้ำตามมาตรฐาน',
+    description:'ผลิตคลิปวิดีโอสื่อการเรียนการสอนเกี่ยวกับขั้นตอนการทำความสะอาดห้องน้ำตามมาตรฐานงานโรงแรม',
     image:'images/project-cover-5.jpg',
-    localVideo:'videos/hotel-standard-setup.mp4',
+    youtubeUrl:'https://www.youtube.com/embed/ZrNJz7W2DIY',
     category:'Video Production',icon:'▤',short:'STANDARD SETUP',
     color:'linear-gradient(135deg,#123e8c,#5691ed)',people:[2]
   },
@@ -126,13 +125,16 @@ function renderProjects(filter='all'){
   grid.dataset.n=visible.length;
   // The whole card opens the project (see the grid click handler); the detail button stays as the keyboard-accessible control.
   // Real posters get no overlay badge: they are 16:9 artwork and the badge used to cover their text.
-  grid.innerHTML=visible.map(p=>`<article class="project-card reveal" data-id="${p.id}">
-    <div class="project-visual ${p.localVideo?'has-local-video':''}" style="--visual-bg:${p.color}">
+  grid.innerHTML=visible.map(p=>{
+    const hasVid=!!(p.youtubeUrl||p.localVideo);
+    return `<article class="project-card reveal" data-id="${p.id}">
+    <div class="project-visual ${hasVid?'has-local-video':''}" style="--visual-bg:${p.color}">
       ${p.image?`<img class="project-image" src="${escapeHtml(p.image)}" alt="ภาพผลงาน ${escapeHtml(p.title)}" loading="lazy">`:`<div class="visual-art" role="img" aria-label="ภาพประกอบสำหรับ${escapeHtml(p.title)}">${mock(p.id)}<strong>${escapeHtml(p.short)}</strong></div><span class="media-note">ภาพกราฟิกตัวอย่าง</span>`}
-      ${p.localVideo?`<button class="project-video-launch" type="button" data-project-video="${p.id}" aria-label="เปิดหน้ารับชมคลิป ${escapeHtml(p.title)}"><span aria-hidden="true">▶</span><strong>ชมคลิปผลงาน</strong></button>`:''}
+      ${hasVid?`<button class="project-video-launch" type="button" data-project-video="${p.id}" aria-label="เปิดหน้ารับชมคลิป ${escapeHtml(p.title)}"><span aria-hidden="true">▶</span><strong>ชมคลิปผลงาน</strong></button>`:''}
     </div>
     <div class="project-body"><span class="tag">${escapeHtml(p.category)}</span><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.description)}</p><div class="project-meta"><div><strong>ฝ่าย:</strong> ${escapeHtml(p.divisionName)}</div><div><strong>${p.collaborative?`ผลงานร่วม ${p.people.length} คน:`:'ผู้รับผิดชอบ:'}</strong> ${p.people.map(i=>escapeHtml(interns[i].name)).join(', ')}</div></div><button class="detail-button" type="button" data-project="${p.id}" aria-label="ดูรายละเอียด ${escapeHtml(p.title)}">ดูรายละเอียดโปรเจกต์ ↗</button></div>
-  </article>`).join('');
+  </article>`;
+  }).join('');
 }
 function selectFilter(key){filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===key)));renderProjects(key)}
 filters.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b)selectFilter(b.dataset.filter)});
@@ -142,11 +144,20 @@ function renderProjectDetails(p){
   const modalVisual=document.getElementById('modalVisual');
   const modalIcon=document.getElementById('modalIcon');
   const gallery=document.getElementById('modalGallery');
+  const hasVid=!!(p.youtubeUrl||p.localVideo);
   modalVisual.style.background=p.color;
-  // Only projects 4 and 5 get an in-page HTML5 video player. All other projects stay unchanged.
-  // Real cover images carry meaningful alt text, so only hide the decorative mock graphics from screen readers.
-  modalIcon.setAttribute('aria-hidden',(p.localVideo||p.image)?'false':'true');
-  if(p.localVideo){
+  modalIcon.setAttribute('aria-hidden',(hasVid||p.image)?'false':'true');
+  if(p.youtubeUrl){
+    modalIcon.innerHTML=`<div class="hotel-video-stage is-ready" style="aspect-ratio:16/9;width:100%;background:#000;">
+      <iframe
+        src="${escapeHtml(p.youtubeUrl)}"
+        title="วิดีโอ ${escapeHtml(p.title)}"
+        style="width:100%;height:100%;border:0;display:block;"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen>
+      </iframe>
+    </div>`;
+  }else if(p.localVideo){
     modalIcon.innerHTML=`<div class="hotel-video-stage" data-hotel-video-stage>
       <video class="hotel-video-player" controls playsinline preload="metadata" poster="${escapeHtml(p.image)}" aria-label="วิดีโอ ${escapeHtml(p.title)}">
         <source src="${escapeHtml(p.localVideo)}" type="video/mp4">
@@ -161,12 +172,14 @@ function renderProjectDetails(p){
     modalIcon.innerHTML=p.image?`<button type="button" class="modal-cover-button" data-lb="0" aria-label="ดูภาพปก ${escapeHtml(p.title)} แบบเต็มจอ"><img class="modal-cover-image" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}"><span class="zoom-hint" aria-hidden="true">⤢ ดูเต็มจอ</span></button>`:mock(p.id);
   }
   // Every image of this project in viewer order (cover first, then the gallery); data-lb indexes into this list.
-  const viewer=imagesOf(p);modal._images=viewer;const offset=(p.image&&!p.localVideo)?1:0;
-  modalVisual.classList.toggle('has-image',!!p.image&&!p.localVideo);
-  modalVisual.classList.toggle('has-local-video',!!p.localVideo);
+  const viewer=imagesOf(p);modal._images=viewer;const offset=(p.image&&!hasVid)?1:0;
+  modalVisual.classList.toggle('has-image',!!p.image&&!hasVid);
+  modalVisual.classList.toggle('has-local-video',hasVid);
 
   let html='';
-  if(p.localVideo){
+  if(p.youtubeUrl){
+    html+=`<div class="hotel-video-info"><strong>วิดีโอสื่อการเรียนการสอน</strong><p>สามารถกดเล่น ปรับความคมชัด หรือขยายเต็มหน้าจอได้จากเครื่องเล่นวิดีโอด้านบนโดยตรง</p></div>`;
+  }else if(p.localVideo){
     html+=`<div class="hotel-video-info"><strong>วิดีโอสื่อการเรียนการสอน</strong><p>เมื่อมีไฟล์ MP4 ให้วางไว้ที่ <code>${escapeHtml(p.localVideo)}</code> ระบบจะแสดงเครื่องเล่นวิดีโอด้านบนโดยอัตโนมัติ พร้อมปุ่มเล่น หยุด ปรับเสียง และเต็มหน้าจอ</p></div>`;
   }
   if(p.galleryItems?.length){
@@ -188,7 +201,7 @@ function renderProjectDetails(p){
   // and all thumbs in a row end up the same height.
   gallery.querySelectorAll('.gallery-thumb img').forEach(img=>{const set=()=>{if(img.naturalWidth)img.parentElement.style.setProperty('--r',(img.naturalWidth/img.naturalHeight).toFixed(3))};img.complete?set():img.addEventListener('load',set,{once:true})});
 
-  document.getElementById('modalMediaNote').textContent=p.localVideo?'รองรับคลิป MP4 สำหรับผลงานนี้โดยเฉพาะ':p.modalNote|| (p.videos?.length?'หมายเหตุ: คลิกดูวิดีโอผลงานผ่านลิงก์ TikTok ด้านล่าง':p.image?'หมายเหตุ: ภาพหน้าจอจากระบบที่พัฒนา':'หมายเหตุ: ภาพประกอบเป็นกราฟิกตัวอย่าง สามารถเปลี่ยนเป็นภาพผลงานจริงได้ภายหลัง');
+  document.getElementById('modalMediaNote').textContent=p.youtubeUrl?'วิดีโอสื่อการเรียนการสอนออนไลน์ (ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อรับชม)':p.localVideo?'รองรับคลิป MP4 สำหรับผลงานนี้โดยเฉพาะ':p.modalNote|| (p.videos?.length?'หมายเหตุ: คลิกดูวิดีโอผลงานผ่านลิงก์ TikTok ด้านล่าง':p.image?'หมายเหตุ: ภาพหน้าจอจากระบบที่พัฒนา':'หมายเหตุ: ภาพประกอบเป็นกราฟิกตัวอย่าง สามารถเปลี่ยนเป็นภาพผลงานจริงได้ภายหลัง');
   document.getElementById('modalCategory').textContent=p.category;
   document.getElementById('modalTitle').textContent=p.title;
   document.getElementById('modalDescription').textContent=p.description;
@@ -220,7 +233,8 @@ grid.addEventListener('click',e=>{
 });
 function imagesOf(p){
   const out=[];
-  if(p.image&&!p.localVideo)out.push({src:p.image,title:p.title,text:'ภาพปกผลงาน'});
+  const hasVid=!!(p.youtubeUrl||p.localVideo);
+  if(p.image&&!hasVid)out.push({src:p.image,title:p.title,text:'ภาพปกผลงาน'});
   if(p.galleryItems)p.galleryItems.forEach(g=>out.push(g));
   else (p.gallery||[]).forEach((src,i)=>out.push({src,title:p.galleryTitle||p.title,text:`ภาพที่ ${i+1} จาก ${p.gallery.length}`}));
   return out;
@@ -304,7 +318,11 @@ const lbEnd=e=>{
   }
 };
 lbStage.addEventListener('pointerup',lbEnd);lbStage.addEventListener('pointercancel',lbEnd);
-modal.addEventListener('close',()=>{modal.querySelectorAll('video').forEach(video=>video.pause())});
+modal.addEventListener('close',()=>{
+  modal.querySelectorAll('video').forEach(video=>video.pause());
+  // หยุดเล่นวิดีโอ YouTube เมื่อปิดหน้าต่าง Modal
+  modal.querySelectorAll('iframe').forEach(iframe=>{const src=iframe.src;iframe.src=src;});
+});
 
 // ID-badge cards: barcode bars are derived from each student ID, so every badge is unique
 const barcode=id=>[...String(id)].map(d=>`<i style="--b:${1+d%3}px"></i><i style="--b:${1+(9-d)%2}px"></i>`).join('');
