@@ -274,12 +274,9 @@ dialog[open]::backdrop{animation:bd .4s ease both}@keyframes bd{from{opacity:0}}
   column-gap:.3em;
 }
 .team-grid .badge-name span{white-space:nowrap}   /* Thai has no spaces: break only between given name and surname */
-.team-grid .badge-id{
-  margin:4px 0 0;
-  font:500 .74rem/1.4 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
-  letter-spacing:.04em;
-  color:var(--muted);
-  font-variant-numeric:tabular-nums;
+.team-grid .badge-spacer{
+  height:1.036rem;
+  margin:4px 0 16px;
 }
 
 /* Department pill — pinned to the lower part of the badge */
@@ -300,10 +297,9 @@ dialog[open]::backdrop{animation:bd .4s ease both}@keyframes bd{from{opacity:0}}
   text-overflow:ellipsis;
   transition:all .35s var(--badge-ease);
 }
-.team-grid .badge-id{margin-bottom:16px}
 
-/* Barcode strip at the very bottom */
-.team-grid .badge-barcode{
+/* Decorative stripe at the very bottom */
+.team-grid .badge-stripe{
   display:flex;
   justify-content:center;
   align-items:stretch;
@@ -317,7 +313,7 @@ dialog[open]::backdrop{animation:bd .4s ease both}@keyframes bd{from{opacity:0}}
   opacity:.55;
   transition:opacity .35s var(--badge-ease);
 }
-.team-grid .badge-barcode i{
+.team-grid .badge-stripe i{
   width:var(--b,1px);
   background:#7f93b8;
   border-radius:1px;
@@ -344,8 +340,8 @@ dialog[open]::backdrop{animation:bd .4s ease both}@keyframes bd{from{opacity:0}}
   border-color:var(--blue);
   color:#fff;
 }
-.team-grid .team-card:hover .badge-barcode,
-.team-grid .team-card:focus-visible .badge-barcode{opacity:.9}
+.team-grid .team-card:hover .badge-stripe,
+.team-grid .team-card:focus-visible .badge-stripe{opacity:.9}
 
 /* Sibling dimming: only on devices that really hover, so a tap on mobile doesn't leave cards dimmed */
 @media (hover:hover){

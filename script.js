@@ -10,11 +10,11 @@ const mk={
 const mock=id=>mk[id]||'';
 
 const interns=[
-  {name:'นางสาวผาณิตา ปลีบุตร',id:'6611011660070',division:'ฝ่ายสำนักกิจการพิเศษ',role:'สนับสนุนห้องปฏิบัติการและออกแบบงานดิจิทัล',initial:'ผป',photo:'images/student-phanita.jpg'},
-  {name:'นายปฐมพร รักภักดี',id:'6611011660058',division:'ฝ่ายสำนักกิจการพิเศษ',role:'สนับสนุนห้องปฏิบัติการและออกแบบงานดิจิทัล',initial:'ปร',photo:'images/student-pathomphon.jpg'},
-  {name:'นายศุภกรณ์ สุขดำรงศักดิ์',id:'6611011660057',division:'ฝ่ายโรงแรม',role:'ผลิตสื่อวิดีโอการเรียนการสอน',initial:'ศส',photo:'images/student-supakorn.jpg'},
-  {name:'นายภาคิน นิลสนธิ์',id:'6611011660068',division:'ฝ่ายครัว',role:'ออกแบบเว็บไซต์จัดเก็บข้อมูลครุภัณฑ์',initial:'ภน',photo:'images/student-phakhin.jpg'},
-  {name:'นางสาวบุณยาพร พูลจันทร์',id:'6611011660056',division:'ฝ่ายบริหารกาย',role:'ผลิตคอนเทนต์วิดีโอสำหรับ TikTok',initial:'บพ',photo:'images/student-bunyaporn.jpg'}
+  {name:'นางสาวผาณิตา ปลีบุตร',division:'ฝ่ายสำนักกิจการพิเศษ',role:'สนับสนุนห้องปฏิบัติการและออกแบบงานดิจิทัล',initial:'ผป',photo:'images/student-phanita.jpg'},
+  {name:'นายปฐมพร รักภักดี',division:'ฝ่ายสำนักกิจการพิเศษ',role:'สนับสนุนห้องปฏิบัติการและออกแบบงานดิจิทัล',initial:'ปร',photo:'images/student-pathomphon.jpg'},
+  {name:'นายศุภกรณ์ สุขดำรงศักดิ์',division:'ฝ่ายโรงแรม',role:'ผลิตสื่อวิดีโอการเรียนการสอน',initial:'ศส',photo:'images/student-supakorn.jpg'},
+  {name:'นายภาคิน นิลสนธิ์',division:'ฝ่ายครัว',role:'ออกแบบเว็บไซต์จัดเก็บข้อมูลครุภัณฑ์',initial:'ภน',photo:'images/student-phakhin.jpg'},
+  {name:'นางสาวบุณยาพร พูลจันทร์',division:'ฝ่ายบริหารกาย',role:'ผลิตคอนเทนต์วิดีโอสำหรับ TikTok',initial:'บพ',photo:'images/student-bunyaporn.jpg'}
 ];
 
 const projects=[
@@ -194,7 +194,7 @@ function renderProjectDetails(p){
     html+=`<div class="design-source"><h3>ต้นฉบับงานออกแบบ</h3><p>ดูรายละเอียดหน้าจอและองค์ประกอบ UI/UX ของเว็บไซต์ใน Figma</p><a class="figma-link" href="${escapeHtml(p.figmaUrl)}" target="_blank" rel="noopener noreferrer">เปิดผลงานบน Figma ↗</a></div>`;
   }
   if(p.collaborative){
-    html+=`<section class="joint-credit"><h3>เครดิตผลงานร่วม</h3><p>โปรเจกต์นี้เป็นผลงานร่วมกันของนักศึกษาฝึกงานทั้ง ${p.people.length} คน จาก ${new Set(p.people.map(i=>interns[i].division)).size} ฝ่าย</p><div class="credit-list">${p.people.map(i=>`<div><strong>${escapeHtml(interns[i].name)}</strong><span>${escapeHtml(interns[i].division)} · ${escapeHtml(interns[i].id)}</span></div>`).join('')}</div></section>`;
+    html+=`<section class="joint-credit"><h3>เครดิตผลงานร่วม</h3><p>โปรเจกต์นี้เป็นผลงานร่วมกันของนักศึกษาฝึกงานทั้ง ${p.people.length} คน จาก ${new Set(p.people.map(i=>interns[i].division)).size} ฝ่าย</p><div class="credit-list">${p.people.map(i=>`<div><strong>${escapeHtml(interns[i].name)}</strong><span>${escapeHtml(interns[i].division)}</span></div>`).join('')}</div></section>`;
   }
   gallery.innerHTML=html;
   // Justified thumbnail rows: each thumb's flex share = its real aspect ratio, so every photo is shown whole (no cropping)
@@ -206,7 +206,7 @@ function renderProjectDetails(p){
   document.getElementById('modalTitle').textContent=p.title;
   document.getElementById('modalDescription').textContent=p.description;
   document.getElementById('modalDivision').textContent=p.divisionName;
-  document.getElementById('modalPeople').textContent=(p.collaborative?`ผลงานร่วม ${p.people.length} คน: `:'')+p.people.map(i=>interns[i].name+' ('+interns[i].id+')').join(', ');
+  document.getElementById('modalPeople').textContent=(p.collaborative?`ผลงานร่วม ${p.people.length} คน: `:'')+p.people.map(i=>interns[i].name).join(', ');
   // The same <dialog> is reused for every project: reset its scroll so a new project never opens halfway down.
   // (Must run after showModal(): scrollTop is ignored while the dialog is display:none.)
   if(!modal.open)modal.showModal();
@@ -324,16 +324,16 @@ modal.addEventListener('close',()=>{
   modal.querySelectorAll('iframe').forEach(iframe=>{const src=iframe.src;iframe.src=src;});
 });
 
-// ID-badge cards: barcode bars are derived from each student ID, so every badge is unique
-const barcode=id=>[...String(id)].map(d=>`<i style="--b:${1+d%3}px"></i><i style="--b:${1+(9-d)%2}px"></i>`).join('');
+// Decorative stripe is shared by all cards and does not encode personal data.
+const badgeStripes=[2,1,3,1,2,3,1,1,3,2,1,3,2,1,1,2,3,1,2,3,1,2].map(width=>`<i style="--b:${width}px"></i>`).join('');
 teamGrid.innerHTML=interns.map(p=>`<article class="team-card id-badge" tabindex="0" aria-label="${escapeHtml(p.name)} · ${escapeHtml(p.division)}">
   <span class="badge-slot" aria-hidden="true"></span>
   <span class="badge-org">มหาวิทยาลัยสวนดุสิต</span>
   <div class="badge-photo"><img src="${escapeHtml(p.photo)}" alt="ภาพนักศึกษา ${escapeHtml(p.name)}" loading="lazy" decoding="async"></div>
   <h3 class="badge-name">${p.name.split(' ').map(w=>`<span>${escapeHtml(w)}</span>`).join(' ')}</h3>
-  <div class="badge-id">ID: ${escapeHtml(p.id)}</div>
+  <span class="badge-spacer" aria-hidden="true"></span>
   <span class="badge-dept">${escapeHtml(p.division)}</span>
-  <span class="badge-barcode" aria-hidden="true">${barcode(p.id)}</span>
+  <span class="badge-stripe" aria-hidden="true">${badgeStripes}</span>
 </article>`).join('');
 const toggle=document.getElementById('menuToggle'),nav=document.getElementById('mobileNav');
 function setMenu(open){nav.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'ปิดเมนู':'เปิดเมนู');toggle.textContent=open?'✕':'☰'}
